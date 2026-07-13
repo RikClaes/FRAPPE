@@ -123,8 +123,8 @@ def main_process(fit_data,cl3_spt):
 		#obs_cont_dered,stddev_cont_dered = np.zeros(len(usedFeatures)),np.zeros(len(usedFeatures))
 
 		wl_dered = (usedFeatures[:,0]+usedFeatures[:,1])/2
-		obs_cont_dered = obs_cont/cardelli_extinction(wl_dered*10.,Av_iter, Rv=self.Rv)
-		stddev_cont_dered = stddev_cont/cardelli_extinction(wl_dered*10.,Av_iter, Rv=self.Rv)
+		obs_cont_dered = obs_cont/cardelli_extinction(wl_dered*10.,Av_iter, Rv=Rv)
+		stddev_cont_dered = stddev_cont/cardelli_extinction(wl_dered*10.,Av_iter, Rv=Rv)
 			### also for the norm WL!
 
 		obs_cont_CLIIIScaling_dered = obs_cont_CLIIIScaling/cardelli_extinction(np.array([normWL*10.]),Av_iter, Rv=Rv)
