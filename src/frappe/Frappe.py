@@ -77,6 +77,7 @@ def main_process(fit_data,cl3_spt):
 	Av_list              = fit_data['Av_list']
 	cl3_in_toSelectModel = fit_data['cl3_in_toSelectModel']
 	K_fixed_input        = fit_data['K_fixed_input']
+	Rv              = fit_data['Rv']
 
 	### load in the interpolated grid at the spt requested IN SPT CODE!!!
 	features,errors = classIIIreadIn.getFeatsAtSpt_symetricErr(cl3_spt)
@@ -122,8 +123,8 @@ def main_process(fit_data,cl3_spt):
 		#obs_cont_dered,stddev_cont_dered = np.zeros(len(usedFeatures)),np.zeros(len(usedFeatures))
 
 		wl_dered = (usedFeatures[:,0]+usedFeatures[:,1])/2
-		obs_cont_dered = obs_cont/cardelli_extinction(wl_dered*10.,Av_iter, Rv=Rv)
-		stddev_cont_dered = stddev_cont/cardelli_extinction(wl_dered*10.,Av_iter, Rv=Rv)
+		obs_cont_dered = obs_cont/cardelli_extinction(wl_dered*10.,Av_iter, Rv=self.Rv)
+		stddev_cont_dered = stddev_cont/cardelli_extinction(wl_dered*10.,Av_iter, Rv=self.Rv)
 			### also for the norm WL!
 
 		obs_cont_CLIIIScaling_dered = obs_cont_CLIIIScaling/cardelli_extinction(np.array([normWL*10.]),Av_iter, Rv=Rv)
@@ -257,7 +258,7 @@ cl3_in = [3,3.25,3.5]
 
 dist_pc = 400. #[pc]
 Av = None #[mag] - If None, then it can be varied
-Rv = 3.1
+#Rv = 3.1
 
 plot_smooth = True
 
@@ -402,6 +403,7 @@ class Fit():
 			'Av_list':              self.Av_list,
 			'cl3_in_toSelectModel': self.cl3_in_toSelectModel,
 			'K_fixed_input':        self.K_fixed_input,
+			'Rv':        self.Rv,
 		})
 		pool_outputs1 = ray.get([main_process.remote(fit_data_ref,cl3_in_list[i])for i in range(len(cl3_in_list))])
 
@@ -593,7 +595,7 @@ class Fit():
 		f.write('\n')
 		f.write('INPUT PARAMETERS:\n')
 		f.write('dist = %i pc\n' % self.dist_pc)
-		f.write('Rv = %0.1f\n' % Rv)
+		f.write('Rv = %0.1f\n' % self.Rv)
 		f.write('\n')
 		f.write('BEST FIT:\n')
 		f.write('CLASS III: %s \n' % (self.min_chi_sq_cl3))
@@ -818,7 +820,7 @@ class Fit():
 
 		#index of the input classIII
 		f.write('%s \t %0.1f \t %s \t %0.2f \t %0.1f \t %0.2f \t %0.2f  \t %0.3e \t %0.3f \t %0.3f \t %0.4e \t %0.3f \t %0.4e \t %s \t %s \t %s \t %0.4e \t %0.4e \n'
-		% (self.obj_in,self.dist_pc,SpTBestFit,float(self.min_chi_sq_cl3),Teff,self.min_chi_sq_Av,Rv,Lstar_input,np.log10(Lacc_Lsun),float(np.squeeze(mass_b15)),
+		% (self.obj_in,self.dist_pc,SpTBestFit,float(self.min_chi_sq_cl3),Teff,self.min_chi_sq_Av,self.Rv,Lstar_input,np.log10(Lacc_Lsun),float(np.squeeze(mass_b15)),
 		float(np.squeeze(macc_b15)),float(np.squeeze(mass_siess)),float(np.squeeze(macc_siess)),self.min_chi_sq_T,self.min_chi_sq_Ne,self.min_chi_sq_tau,self.min_chi_sq_H,self.min_chi_sq_K))
 		#f.write('%i ' % self.dist_pc)
 		f.write('\t')
@@ -867,7 +869,7 @@ class Fit():
 			wl_NIR,fl_NIR_in = np.array([0 for x in range(100)]),np.array([0 for x in range(100)])
 			#sys.exit(1)
 
-		fl_NIR = fl_NIR_in/cardelli_extinction(wl_NIR*10.,self.min_chi_sq_Av, Rv=Rv)
+		fl_NIR = fl_NIR_in/cardelli_extinction(wl_NIR*10.,self.min_chi_sq_Av, Rv=self.Rv)
 
 		#Load Slab!!
 		if os.path.isfile(PATH_SLAB+'continuum_tot_T'+self.min_chi_sq_T+'_ne'+self.min_chi_sq_Ne+'tau'+self.min_chi_sq_tau+'.out'):
@@ -1111,7 +1113,7 @@ class Fit():
 			wl_NIR,fl_NIR_in = np.array([0 for x in range(100)]),np.array([0 for x in range(100)])
 			#sys.exit(1)
 
-		fl_NIR = fl_NIR_in/cardelli_extinction(wl_NIR*10.,self.min_chi_sq_Av, Rv=Rv)
+		fl_NIR = fl_NIR_in/cardelli_extinction(wl_NIR*10.,self.min_chi_sq_Av, Rv=self.Rv)
 
 		#Load Slab!!
 		if os.path.isfile(PATH_SLAB+'continuum_tot_T'+self.min_chi_sq_T+'_ne'+self.min_chi_sq_Ne+'tau'+self.min_chi_sq_tau+'.out'):
@@ -1298,7 +1300,7 @@ class Fit():
 			wl_NIR,fl_NIR_in = np.array([0 for x in range(100)]),np.array([0 for x in range(100)])
 			#sys.exit(1)
 
-		fl_NIR = fl_NIR_in/cardelli_extinction(wl_NIR*10.,self.min_chi_sq_Av, Rv=Rv)
+		fl_NIR = fl_NIR_in/cardelli_extinction(wl_NIR*10.,self.min_chi_sq_Av, Rv=self.Rv)
 
 		#Load Slab!!
 		if os.path.isfile(PATH_SLAB+'continuum_tot_T'+self.min_chi_sq_T+'_ne'+self.min_chi_sq_Ne+'tau'+self.min_chi_sq_tau+'.out'):
@@ -1508,7 +1510,7 @@ class Fit():
 			wl_NIR,fl_NIR_in = np.array([0 for x in range(100)]),np.array([0 for x in range(100)])
 			#sys.exit(1)
 
-		fl_NIR = fl_NIR_in/cardelli_extinction(wl_NIR*10.,self.min_chi_sq_Av, Rv=Rv)
+		fl_NIR = fl_NIR_in/cardelli_extinction(wl_NIR*10.,self.min_chi_sq_Av, Rv=self.Rv)
 
 		#Load Slab!!
 		if os.path.isfile(PATH_SLAB+'continuum_tot_T'+self.min_chi_sq_T+'_ne'+self.min_chi_sq_Ne+'tau'+self.min_chi_sq_tau+'.out'):
