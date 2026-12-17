@@ -1,6 +1,7 @@
 # FRAPPE: FitteR for Accretion ProPErties of T Tauri stars
 ## installation:
-- Create  conda environement with python verions 3.10 and above
+- Create  conda environement with python verions 3.10 and above `conda create -n frappe python=3.11 pyqt -c conda-forge
+   conda activate frappe`
 - the package can then be added to your environment using: `pip install git+https://github.com/RikClaes/FRAPPE.git`
 
 ## Running frappe:
