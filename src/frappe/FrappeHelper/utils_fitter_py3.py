@@ -536,6 +536,8 @@ def chi_sq_distr_cl3_Av(chi_sq,H_fin,K_fin,cl3_in_list,Av_list,PATH):
 	pl.tight_layout()
 	pl.show()
 
+from scipy.special import logsumexp
+
 def posterior_distr_cl3_Av(chi_sq,H_fin,K_fin,cl3_in_list,Av_list,PATH):
 	""" PLOT THE DISTRIBUTION OF DELTA CHI2 WITH RESPECT TO SpT and Av """
 	# get the SpT and Teff of the cl3 targets
@@ -592,12 +594,14 @@ def posterior_distr_cl3_Av(chi_sq,H_fin,K_fin,cl3_in_list,Av_list,PATH):
 			#print(*Av_all,Av_list[ine])
 			#print(*Teff_all,Teff_in[it])
 			ValuesAtAvAndTeff = Chi2_all[(Av_all == Av_list[ine])&(Teff_all==Teff_in[it])]
+			valid_nll = ValuesAtAvAndTeff[~np.isnan(ValuesAtAvAndTeff)]
 			if len(ValuesAtAvAndTeff) == 0:
 				DChi2[it,ine] = np.nan#-min_chi2
 				NotInAv_AllButExplored =  np.append(NotInAv_AllButExplored,Av_list[ine])
 				NotInTeff_AllButExplored =  np.append(NotInTeff_AllButExplored,Teff_in[it])
 			else:
-				DChi2[it,ine] = np.nansum(np.exp(-ValuesAtAvAndTeff))#-min_chi2
+				#DChi2[it,ine] = np.nansum(np.exp(-ValuesAtAvAndTeff))#-min_chi2
+				DChi2[it, ine] = logsumexp(-valid_nll)
 			# if data[np.nonzero((data[:,0] == cl3_in_list[it]) & (np.array(data[:,1],dtype=float) == Av_list[ine])),5].size == 0:
 			# 	DChi2[it,ine] = None
 			# else:
@@ -606,13 +610,26 @@ def posterior_distr_cl3_Av(chi_sq,H_fin,K_fin,cl3_in_list,Av_list,PATH):
 
 
 	# prepare the plot
-	DChi2_norm = DChi2/np.nansum(DChi2)
+	valid_mask = ~np.isnan(DChi2)
+	log_norm = logsumexp(DChi2[valid_mask])
+	DChi2_norm = np.exp(DChi2 - log_norm)
+	#DChi2_norm = DChi2/np.nansum(DChi2)
 	fig = pl.figure()
+	#prob = prob / np.sum(prob)
+
+	#Sort 1D probabilities descending and compute 1D cumulative sum
+	flat_sorted = np.sort(DChi2_norm.ravel())[::-1]
+	cum_prob = np.cumsum(flat_sorted)
+
+	# Search on the 1D sorted `cum_prob` array
+	level_1sig = flat_sorted[np.searchsorted(cum_prob, 0.6827)]
+	level_2sig = flat_sorted[np.searchsorted(cum_prob, 0.9545)]
+	levels = sorted(set([level_2sig, level_1sig]))
 
 	pl.plot(NotInAv_AllButExplored,NotInTeff_AllButExplored,'kx',ms=3,mfc='None',mec='k',alpha=0.6)
 	pl.plot(Av_all,Teff_all,'ko',ms=3,mfc='None',mec='k',alpha=0.1)
 	#pl.plot(Av_all[Chi2_all==min_chi2],Teff_all[Chi2_all==min_chi2],'ro',ms=5,mfc='None',mec='r')
-	pl.contour(Av_list,Teff_in, DChi2_norm, linewidths=0.5, colors='k')
+	pl.contour(Av_list,Teff_in, DChi2_norm, linewidths=0.5, colors='k', levels=levels)
 	cntr2 = pl.contourf(Av_list,Teff_in, DChi2_norm, cmap='plasma')
 	cbar = fig.colorbar(cntr2)
 	cbar.ax.set_ylabel(r'$\Delta\chi ^2$')
@@ -658,9 +675,9 @@ def chi_sq_distr_cl3_Av_Marginalise(chi_sq,H_fin,K_fin,cl3_in_list,Av_list,PATH)
 		Teff = np.array([np.interp(data[ite,0],relation['sptCode'],relation['Teff'])])[0]
 		Teff_all[ite] = Teff
 	# get the Av in float
-	Av_all = np.array(data[:,1],dtype=np.float32,copy=True)
+	Av_all = np.array(data[:,1],dtype=np.float64,copy=True)
 	# get the chi2 in float
-	Chi2_all = np.array(data[:,5],dtype=np.float32,copy=True)
+	Chi2_all = np.array(data[:,5],dtype=np.float64,copy=True)
 	# get the DeltaChi2 values
 	#print('Chi2_all')
 	#print(Chi2_all)

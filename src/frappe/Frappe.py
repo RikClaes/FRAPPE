@@ -123,8 +123,9 @@ def main_process(fit_data,cl3_spt):
 		#obs_cont_dered,stddev_cont_dered = np.zeros(len(usedFeatures)),np.zeros(len(usedFeatures))
 
 		wl_dered = (usedFeatures[:,0]+usedFeatures[:,1])/2
-		obs_cont_dered = obs_cont/cardelli_extinction(wl_dered*10.,Av_iter, Rv=Rv)
-		stddev_cont_dered = stddev_cont/cardelli_extinction(wl_dered*10.,Av_iter, Rv=Rv)
+		redFactor = cardelli_extinction(wl_dered*10.,Av_iter, Rv=Rv)
+		obs_cont_dered = obs_cont/redFactor
+		stddev_cont_dered = stddev_cont/redFactor
 			### also for the norm WL!
 
 		obs_cont_CLIIIScaling_dered = obs_cont_CLIIIScaling/cardelli_extinction(np.array([normWL*10.]),Av_iter, Rv=Rv)
@@ -170,7 +171,7 @@ def main_process(fit_data,cl3_spt):
 		#	The first guess of the CLASS III NORMALIZATION is given by the fact that at ~700 nm there should be almost no
 		#		emission from the slab, but only from the class III.
 
-					K_try = float(np.squeeze(obs_cont_CLIIIScaling_dered*1)) ###1 is the flux at the normalization wl in the class III interpolation
+					K_try = float(np.squeeze(obs_cont_CLIIIScaling_dered*1.)) ###1 is the flux at the normalization wl in the class III interpolation
 					if K_fixed is not None:
 						K_try = float(K_fixed)
 
@@ -179,43 +180,48 @@ def main_process(fit_data,cl3_spt):
 		#		constrained by the normalization at ~700 nm
 					H_try = float(np.squeeze((obs_cont_360_dered-K_try*cl3_cont_360)/slab_cont_360))
 					# print 'FIRST GUESS ON THE NORMALIZATION CONSTANTS: %.4e, %.4f' % (H_try,K_try)
-
-		#  ---	ITERATION ON THE NORMALIZATION CONSTANTS ---
-		#		Recalculate K using the H_try derived before, then iterate to get again H until convergence (with max_iter = 100)
-					K_old = K_try
-					K_iter = float(np.squeeze(obs_cont_CLIIIScaling_dered-slab_cont_CLIIIScaling*H_try))
-					if K_fixed is not None:
-						K_iter = K_try#/cl3_cont_751
-					H_iter = H_try
-		# 		check that the normalization constants are > 0, otherwise it means that this model is not good
-					if K_iter < 0 or H_try < 0:
-						print( 'NOT POSSIBLE')
-						if H_try <0:
-							print('initial H already negative' )
-						if K_iter<0:
-							print('initial K already negative' )
-						continue
-		#		iteration to derive H again
-					max_iter = 100
-					min_discr = 0.005e-14
-					iterations = 0
-					if K_fixed is not None:
-						# K is pinned: solve for H directly from the 360nm constraint
-						H_iter = float(np.squeeze((obs_cont_360_dered - K_try*cl3_cont_360) / slab_cont_360))
+					if H_try<0: # if the first guess of H is negative, then it means that the slab is not needed to fit the spectrum, so I set it to a very small value and I don't iterate on it
+						K = K_try
+						H = 1e-30
 					else:
-						while abs(K_iter-K_old)/np.mean([K_iter,K_old]) > min_discr and iterations <= max_iter:
-							K_old = K_iter
-							H_iter = float(np.squeeze((obs_cont_360_dered-K_iter*cl3_cont_360)/slab_cont_360))
-							K_iter = float(np.squeeze((obs_cont_CLIIIScaling_dered-slab_cont_CLIIIScaling*H_iter)/1)) ###1 is the flux at the normalization wl in the class III interp grid
-							iterations+=1
-					# print 'FINAL NORMALIZATION CONSTANTS: %.4e, %.4f'% (H_iter,K_iter)
-		#		store the best values
-					K = float(np.squeeze(K_iter))
-					H = float(np.squeeze(H_iter))
-		# 		check that the normalization constants are > 0, otherwise it means that this model is not good
-					if K < 0 or H <= 0:
-						print( 'NOT POSSIBLE')
-						continue
+						#  ---	ITERATION ON THE NORMALIZATION CONSTANTS ---
+						#		Recalculate K using the H_try derived before, then iterate to get again H until convergence (with max_iter = 100)
+						K_old = K_try
+						K_iter = float(np.squeeze(obs_cont_CLIIIScaling_dered-slab_cont_CLIIIScaling*H_try))
+						if K_fixed is not None:
+							K_iter = K_try#/cl3_cont_751
+							H_iter = H_try
+							# 		check that the normalization constants are > 0, otherwise it means that this model is not good
+						if K_iter < 0 or H_try < 0:
+							print( 'NOT POSSIBLE')
+							if H_try <0:
+								print('initial H already negative' )
+							if K_iter<0:
+								print('initial K already negative' )
+							continue
+								#		iteration to derive H again
+						max_iter = 100
+						min_discr = 0.005e-14
+						iterations = 0
+						if K_fixed is not None:
+							# K is pinned: solve for H directly from the 360nm constraint
+							H_iter = float(np.squeeze((obs_cont_360_dered - K_try*cl3_cont_360) / slab_cont_360))
+							if H_iter < 0:
+								H = 1e-30
+						else:
+							while abs(K_iter-K_old)/np.mean([K_iter,K_old]) > min_discr and iterations <= max_iter:
+								K_old = K_iter
+								H_iter = float(np.squeeze((obs_cont_360_dered-K_iter*cl3_cont_360)/slab_cont_360))
+								K_iter = float(np.squeeze((obs_cont_CLIIIScaling_dered-slab_cont_CLIIIScaling*H_iter)/1)) ###1 is the flux at the normalization wl in the class III interp grid
+								iterations+=1
+											# print 'FINAL NORMALIZATION CONSTANTS: %.4e, %.4f'% (H_iter,K_iter)
+								#		store the best values
+						K = float(np.squeeze(K_iter))
+						H = float(np.squeeze(H_iter))
+			# 		check that the normalization constants are > 0, otherwise it means that this model is not good
+						if K < 0 or H <= 0:
+							print( 'NOT POSSIBLE')
+							continue
 
 		#		BEST-FIT PARAMETERS of the fitting spectrum (model = K*CL3 + H*slab)
 						#CONTINUUM AT ~360 nm - if highly accreting, slab >> cl3
@@ -226,9 +232,8 @@ def main_process(fit_data,cl3_spt):
 					stdTerm2 = (stddev_cont_dered**2)
 					fit_std = np.sqrt(stdTerm1 +stdTerm2)
 
-
-					chi_sq_temp =  np.sum(((fit_cont - obs_cont_dered) / fit_std)**2)
-
+					chi_sq_temp =  np.sum(((fit_cont - obs_cont_dered) / fit_std)**2 )#old one!
+					
 
 
 		#save the results of the Chi2 calculation with a dictionary, where the key is 'T-Ne-tau' and the value is the Chi2
@@ -971,14 +976,13 @@ class Fit():
 
 			pl.plot(wlFeatPlot,self.min_chi_sq_K*featuresPlot ,c=(240/255,228/255,66/255),zorder = 10)
 			pl.plot(wlFeatPlot,fit_contPlot ,c=(86/255,180/255,233/255),zorder = 10)
-
 			pl.plot(wl_slab,self.min_chi_sq_H*fl_slab,'c',zorder = 9)
 
 		pl.title(self.obj_in)#+' - Chi$^2$= %0.3e' % (self.min_chi_sq))
 		pl.xlabel('Wavelength [nm]')
 		pl.ylabel(r'Flux [erg s$^{-1}$ cm$^{-2}$ nm$^{-1}$]')
 		pl.axis([330,470,-1e-16,3.5*np.mean(fl_UVB[(self.wl_UVB < 360) & (self.wl_UVB > 330)])])
-		pl.savefig(self.PATH_OUT+'%s_clIII_%s.png'% (self.obj_in,self.min_chi_sq_cl3))
+		#pl.savefig(self.PATH_OUT+'%s_clIII_%s.png'% (self.obj_in,self.min_chi_sq_cl3))
 
 
 
@@ -1067,7 +1071,7 @@ class Fit():
 		pl.plot(wl_slab,self.min_chi_sq_H*fl_slab,'c',zorder = 9)
 
 		pl.savefig(self.PATH_OUT+'%s_clIII_%s_%s.png'% (self.obj_in,self.min_chi_sq_cl3,nameWls))
-		pl.show()
+		#pl.show()
 		if close:
 			pl.close()
 
@@ -1254,7 +1258,7 @@ class Fit():
 		# SAVE IT AND SHOW IT
 		pl.tight_layout()
 		pl.savefig(self.PATH_OUT+'%s_clIII_%s_photosph_%s.png'% (self.obj_in,self.min_chi_sq_cl3,nameWls))
-		pl.show()
+		#pl.show()
 		if close:
 			pl.close()
 
@@ -1380,7 +1384,7 @@ class Fit():
 
 			pl.tight_layout()
 			pl.savefig(self.PATH_OUT+'%s_clIII_%s_other_%s.png'% (self.obj_in,self.min_chi_sq_cl3,nameWls))
-			pl.show()
+			#pl.show()
 
 		else:
 			wlFeat = (self.usedFeatures[:,0]+self.usedFeatures[:,1])/2
@@ -1463,7 +1467,7 @@ class Fit():
 
 			pl.tight_layout()
 			pl.savefig(self.PATH_OUT+'%s_clIII_%s_other_InterpFeat.png'% (self.obj_in,self.min_chi_sq_cl3))
-			pl.show()
+			#pl.show()
 		if close:
 			pl.close()
 
@@ -1611,7 +1615,7 @@ class Fit():
 
 			pl.tight_layout()
 			pl.savefig(self.PATH_OUT+'%s_clIII_%s_ALL_%s.png'% (self.obj_in,self.min_chi_sq_cl3,nameWls))
-			pl.show()
+			#pl.show()
 
 		else:
 			"""
@@ -1690,7 +1694,7 @@ class Fit():
 			pl.yscale('log')
 
 			pl.tight_layout()
-			pl.show()
+			#pl.show()
 			pl.savefig(self.PATH_OUT+'%s_clIII_%s_ALL_INTERP_FEAT.png'% (self.obj_in,self.min_chi_sq_cl3))
 		if close:
 			pl.close()
@@ -1712,7 +1716,7 @@ class Fit():
 			pl.title(tit)
 			pl.tight_layout()
 			pl.savefig(self.PATH_OUT+'%s_clIII_%s_cl3_chi2.png'% (self.obj_in,self.min_chi_sq_cl3))
-			pl.show()
+			#pl.show()
 		if close:
 			pl.close()
 
@@ -1731,7 +1735,7 @@ class Fit():
 			pl.title(tit)
 			pl.tight_layout()
 			pl.savefig(self.PATH_OUT+'%s_clIII_%s_Av_chi2.png'% (self.obj_in,self.min_chi_sq_cl3))
-			pl.show()
+			#pl.show()
 		if close:
 			pl.close()
 
@@ -1750,7 +1754,7 @@ class Fit():
 			# pl.plot([min_chi_sq_Av],[4350],'ro')
 			tit = '%s - %s' % (self.obj_in,self.min_chi_sq_cl3)
 			pl.savefig(self.PATH_OUT+'%s_clIII_%s_Av_SpT_chi2.png'% (self.obj_in,self.min_chi_sq_cl3))
-			pl.show()
+			#pl.show()
 		if close:
 			pl.close()
 
@@ -1769,6 +1773,6 @@ class Fit():
 			tit = '%s - %s' % (self.obj_in,self.min_chi_sq_cl3)
 			pl.title(tit)
 			pl.savefig(self.PATH_OUT+'%s_clIII_%s_Av_SpT_chi2_posterior.png'% (self.obj_in,self.min_chi_sq_cl3))
-			pl.show()
+			#pl.show()
 		if close:
 			pl.close()

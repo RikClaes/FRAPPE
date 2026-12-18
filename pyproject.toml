@@ -22,7 +22,7 @@ dependencies = [
   "ipympl>=0.9.0",
   "jupyter>=1.0.0",
   "astropy>=5.0",
-  "PyQt5>=5.15.9"
+  #"PyQt5>=5.15.9"
 ]
 classifiers = [
     "Programming Language :: Python :: 3",

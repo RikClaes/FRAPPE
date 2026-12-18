@@ -1,0 +1,84 @@
+FIT OF THE OBJECT CHX18N_ep2 USING THE CLASS III -2.0 
+Executed on Fri Dec 18 12:05:43 2026
+Using the file /home/rikclaes/work/oldProjects/Frappe_newUpdateDir/FRAPPE/ExampleSpectra/CHX18N_ep2/flux_CHX18N_ep2_vis_tell.fits
+
+INPUT PARAMETERS:
+dist = 192 pc
+Rv = 3.1
+
+BEST FIT:
+CLASS III: -2.0 
+
+spectral type: K6.0
+Teff: 4115 
+Chi2 = -7.335e+02 
+
+OBJECT PARAMETERS:
+Av = 0.60 mag
+Lacc/Lsun = 2.32e-02 
+log(Lacc/Lsun) = -1.634 
+Lstar = 1.40 Lsun
+log(Lstar/Lsun) = 0.15 
+
+NORMALIZATION CONSTANTS: 
+H = 1.283e-22 
+K = 9.487e-13 
+
+SLAB PARAMETERS:
+T = 9750 K 
+n_e = 1e+16 cm-3
+tau (300 nm) =  5 
+Area = 4.55e+19 cm2 
+Radius = 3.80e+09 cm 
+
+OBJECT DERIVED PARAMETERS:
+M = 0.72 Msun Age = 0.75 (BARAFFE+15)
+Macc = 3.00e-09 Msun/yr (BARAFFE+15)
+M = 0.81 Msun Age = 1.26 (SIESS)
+Macc = 2.67e-09 Msun/yr (SIESS)
+M = 1.27 Msun Age = 2.16 (BARAFFE)
+Macc = 1.69e-09 Msun/yr (BARAFFE)
+M = 0.86 Msun Age = 1.14 (PALLA)
+Macc = 2.50e-09 Msun/yr (PALLA)
+M = 0.45 Msun Age = 0.39 (DANTONA)
+Macc = 4.81e-09 Msun/yr (DANTONA)
+M = 0.62 Msun Age = 0.75 (Feiden)
+Macc = 3.46e-09 Msun/yr (Feiden)
+
+
+Other best chi2 results:
+{'-2.0/0.6/8000/1e+15/3': np.float64(-733.3766840634969), '-2.0/0.6/8250/5e+14/5': np.float64(-733.3830564806487), '-2.0/0.6/8250/1e+15/3': np.float64(-733.3929240657919), '-2.0/0.6/8250/1e+15/5': np.float64(-733.3980314967173), '-2.0/0.6/8250/1e+16/0.5': np.float64(-733.3869685904987), '-2.0/0.6/8250/1e+16/0.75': np.float64(-733.3929811876136), '-2.0/0.6/8250/1e+16/1': np.float64(-733.3935696387719), '-2.0/0.6/8250/1e+16/3': np.float64(-733.3933448839846), '-2.0/0.6/8250/1e+16/5': np.float64(-733.3933445791286), '-2.0/0.6/8500/1e+15/5': np.float64(-733.4111112752556), '-2.0/0.6/8500/1e+16/0.5': np.float64(-733.4018361479083), '-2.0/0.6/8500/1e+16/0.75': np.float64(-733.4125748580898), '-2.0/0.6/8500/1e+16/1': np.float64(-733.4145977918548), '-2.0/0.6/8500/1e+16/3': np.float64(-733.4129532220642), '-2.0/0.6/8500/1e+16/5': np.float64(-733.4129449568153), '-2.0/0.6/8750/1e+15/5': np.float64(-733.4014357579492), '-2.0/0.6/8750/1e+16/0.3': np.float64(-733.3794744771128), '-2.0/0.6/8750/1e+16/0.5': np.float64(-733.4072470780579), '-2.0/0.6/8750/1e+16/0.75': np.float64(-733.4246620194917), '-2.0/0.6/8750/1e+16/1': np.float64(-733.4312732319551), '-2.0/0.6/8750/1e+16/3': np.float64(-733.4296121582454), '-2.0/0.6/8750/1e+16/5': np.float64(-733.4293454477724), '-2.0/0.6/9000/1e+15/5': np.float64(-733.3784370771299), '-2.0/0.6/9000/1e+16/0.5': np.float64(-733.3933668016725), '-2.0/0.6/9000/1e+16/0.75': np.float64(-733.4185250181015), '-2.0/0.6/9000/1e+16/1': np.float64(-733.4333624911723), '-2.0/0.6/9000/1e+16/3': np.float64(-733.4446554920773), '-2.0/0.6/9000/1e+16/5': np.float64(-733.4432259370142), '-2.0/0.6/9250/1e+16/0.75': np.float64(-733.3902503961247), '-2.0/0.6/9250/1e+16/1': np.float64(-733.4126749580115), '-2.0/0.6/9250/1e+16/3': np.float64(-733.4569016459288), '-2.0/0.6/9250/1e+16/5': np.float64(-733.4554784570223), '-2.0/0.6/9500/1e+16/3': np.float64(-733.4600158830164), '-2.0/0.6/9500/1e+16/5': np.float64(-733.4660536719023), '-2.0/0.6/9750/1e+16/3': np.float64(-733.4491879597781), '-2.0/0.6/9750/1e+16/5': np.float64(-733.47239977843), '-2.0/0.6/10000/1e+16/3': np.float64(-733.4273579398395), '-2.0/0.6/10000/1e+16/5': np.float64(-733.4720905874733), '-2.0/0.6/10500/1e+16/3': np.float64(-733.379393422232), '-2.0/0.6/10500/1e+16/5': np.float64(-733.457736348281)}
+
+FITTED PARAMETERS:
+Class IIIs: [3, 3.25, 3.5] 
+Av: [0.  0.1 0.2 0.3 0.4 0.5 0.6 0.7 0.8 0.9 1.  1.1] 
+
+
+These values were computed using the grit found at: 
+/home/rikclaes/work/oldProjects/Frappe_newUpdateDir/FRAPPE/src/frappe/models_grid/Interpolations/earlyK_norm731_200p_500iter_rad2.5_deg2_LongWL_improved/interp.npz
+this grid contains the following features: 
+[[332.5 337.5]
+ [337.5 342.5]
+ [352.  358. ]
+ [359.  362. ]
+ [399.  402. ]
+ [448.  452. ]
+ [474.  476. ]
+ [414.  416. ]
+ [464.  466. ]
+ [510.  515. ]
+ [539.  544. ]
+ [617.  620. ]
+ [643.  645. ]
+ [675.  678. ]
+ [702.5 703.5]
+ [706.5 707.5]
+ [709.5 710.5]
+ [713.5 714.5]
+ [780.  782. ]
+ [800.  802. ]
+ [870.  872. ]
+ [894.  896. ]]
+and is normalized at: 
+731.0nm
+
